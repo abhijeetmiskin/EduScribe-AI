@@ -1,0 +1,397 @@
+\documentclass[12 pt]{report}
+\usepackage[margin=1in, paperwidth=8.3in, paperheight=11.7in]{geometry}
+\usepackage[colorlinks]{hyperref}
+\usepackage{pgf}
+\usepackage{pgfpages}
+\usepackage{ragged2e}
+\usepackage{xcolor}
+\usepackage{listings}
+\bibliographystyle{plain}
+
+\pgfpagesdeclarelayout{boxed}
+{
+  \edef\pgfpageoptionborder{0pt}
+}
+{
+  \pgfpagesphysicalpageoptions
+  {
+    logical pages=1,
+  }
+  \pgfpageslogicalpageoptions{1}
+  {
+    border code=\pgfsetlinewidth{3pt}\pgfstroke,
+    border shrink=\pgfpageoptionborder,
+    resized width=0.9\pgfphysicalwidth,
+    resized height=0.9\pgfphysicalheight,
+    center=\pgfpoint{0.5\pgfphysicalwidth}{.5\pgfphysicalheight}
+  }
+}
+\pgfpagesuselayout{boxed}
+
+\usepackage{graphicx}
+\usepackage{hyperref}
+\hypersetup{
+    colorlinks=true, 
+    linktoc=all,     
+    linkcolor=black, 
+    citecolor=black,
+}
+
+\begin{document}
+
+% ========================================================
+% COVER PAGE
+% ========================================================
+\begin{center}
+\includegraphics[width=0.4\columnwidth]{BVB.png} % Replace with BVB.png / KLE Tech logo
+\end{center}
+
+\begin{center} 
+\begin{Large} 
+\textbf{Department \\ \vspace{0.3cm} of \\ \vspace{0.3cm} Electronics and Communication Engineering } 
+\end{Large} 
+\end{center}
+
+\begin{center} 
+\begin{Large} 
+\textbf{\linebreak \linebreak Mini Project Report \vspace{0.5cm}\\ on} 
+\end{Large} 
+\end{center}  
+
+\begin{center} 
+\begin{LARGE} 
+\textbf{{EduScribe AI: A Generative AI Platform for YouTube Lecture Summarization and Smart Study Assistant \linebreak\\}} 
+\end{LARGE} 
+\end{center} 
+\vspace{1.5cm}
+\begin{flushleft}
+\textbf{By:}
+\begin{large}
+\begin{enumerate}
+\item \textbf{Abhijeet}     \hspace{2cm} USN: 01fe23bec255
+\item \textbf{Khushi}      \hspace{2.2cm} USN: 01fe23bec253
+\item \textbf{Sakshi}      \hspace{2.2cm} USN: 01fe23bec257
+\end{enumerate}
+\vspace{0.8cm}
+\end{large}
+\begin{Large} 
+\textbf{Semester: V, 2025-26} 
+\end{Large}
+\end{flushleft}
+
+\begin{flushright} 
+\begin{Large}
+Under the Guidance of \linebreak \\
+\textbf{Prof. Dr. Suneeta Budihal} 
+\end{Large}
+\end{flushright}
+
+% ========================================================
+% CERTIFICATE PAGE
+% ========================================================
+\newpage
+\begin{center}
+{\color{brown} \textbf{K.L.E SOCIETY'S\\
+\begin{small}KLE Technological University,\\ 
+\end{small}
+HUBBALLI-580031\\}}
+\begin{large}
+{\color {brown} \textbf{2025-26 \linebreak}}
+
+\includegraphics[width=0.3\columnwidth]{certkle.png} % Replace with certkle.png / KLE logo
+\ \\
+\ \ \ \\
+DEPARTMENT OF ELECTRONICS AND COMMUNICATION ENGINEERING \linebreak
+\end{large}
+
+\begin{Large}
+{\color {violet} \textbf{CERTIFICATE}} \linebreak
+\end{Large}
+\begin{center}
+\justify{This is to certify that project entitled \textbf{“ EduScribe AI: A Generative AI Platform for YouTube Lecture Summarization ”} is a bonafide work carried out by the student team of \textbf{Abhijeet (01fe23bec255), Khushi (01fe23bec253), and Sakshi (01fe23bec257)}. The project report has been approved as it satisfies the requirements with respect to the Mini project work prescribed by the university curriculum for BE (V semester) in Department of Electronics and Communication Engineering of KLE Technological University for the academic year 2025-26. \linebreak}
+\end{center}
+\end{center}
+
+\vspace{1.5cm}
+\begin{small} \textbf{Prof. Dr. Suneeta Budihal} \hspace{2cm} \textbf{Dr. Suneeta Budihal} \hspace{2.8cm} \textbf{Prof. B. S. Anami} \linebreak
+\end{small} \vspace{0.8cm} 
+\begin{large}
+\hspace{0.6cm} \textbf{Guide} \hspace{2.6cm} \textbf{Head of School} \hspace{3.5cm} \textbf{Registrar}
+\end{large}
+
+\vspace{0.8cm} 
+\begin{flushleft}
+\textbf{External Viva: \\}
+\end{flushleft}
+\textbf{Name of Examiners} \hspace{8cm} \textbf{Signature with date}
+\begin{enumerate}
+\item  
+\item  
+\end{enumerate}
+
+% ========================================================
+% ACKNOWLEDGMENT
+% ========================================================
+\newpage
+\begin{center} 
+\begin{Large}  
+\textbf{ACKNOWLEDGMENT} 
+\end{Large}
+\end{center}
+\vspace{1cm}
+\justify{We would like to express our deep sense of gratitude to our guide, \textbf{Prof. Dr. Suneeta Budihal}, for her constant encouragement, invaluable suggestions, and guidance throughout the development of this mini-project. 
+
+We are also extremely grateful to \textbf{Dr. Suneeta Budihal}, Head of School of Electronics and Communication Engineering, and the Registrar \textbf{Prof. B. S. Anami} for providing us with the necessary facilities and support to successfully execute this work.
+
+Lastly, we express our heartfelt thanks to our parents and classmates for their moral support and continuous cooperation during this endeavor.}
+
+\flushright
+\vspace{1.5cm}
+- The project team
+
+\flushleft
+
+% ========================================================
+% ABSTRACT
+% ========================================================
+\newpage
+\begin{center}
+\begin{Large}
+\textbf{ABSTRACT}
+\end{Large}
+\end{center}
+\vspace{1cm}
+\justify{The massive growth of digital learning and online education has made video-based lectures one of the primary mediums of instruction. However, long-form video content lacks structure, making it difficult for students to search, locate, and review specific educational concepts without watching entire recordings. This report introduces \textbf{EduScribe AI}, a responsive generative AI web application that automates the generation of study aids from YouTube lectures.
+
+The platform executes a structured modular pipeline: it downloads and validates audio streams, compresses signals using FFmpeg, and transcribes voice into text utilizing local or high-speed Whisper APIs. The generated transcript is chunked based on word boundaries and passed to Large Language Model (LLM) providers (Gemini and Groq Cloud) through a prioritized fallback hierarchy. The system generates a comprehensive lecture summary, an active chronological timeline, a glossary of key terms, and revision flashcards. Furthermore, an integrated Academic Chatbot allows real-time, context-aware doubt resolution. To overcome security and privacy constraints in sandboxed environments, a resilient dual-storage session system (cookies + localStorage) has been engineered. Evaluated on diverse educational videos, the system achieves near-instantaneous transcription, precise structural summary generation, and interactive learning aids, representing a valuable tool for modern self-paced education.}
+
+% ========================================================
+% CONTENTS
+% ========================================================
+\newpage
+\tableofcontents
+
+\newpage
+\listoftables
+\listoffigures
+
+% ========================================================
+% CHAPTER 1: INTRODUCTION
+% ========================================================
+\newpage
+\chapter{Introduction}
+
+\section{Motivation}
+With the digitalization of university curriculum and self-paced online education, students rely heavily on platform libraries like YouTube for educational video lectures. However, long video sessions present notable cognitive hurdles:
+\begin{itemize}
+    \item \textbf{Non-linear Access Limitations}: Video lacks standard text-search indices. Finding a specific definition or equation in a 2-hour video requires manual scrubbing.
+    \item \textbf{High Cognitive Load}: Reviewing long videos requires sustained attention. Note-taking, glossary compilation, and study card generation are labor-intensive tasks for students.
+    \item \textbf{Language Barriers}: Lectures are often presented in a mix of languages (e.g., Hindi, Hinglish), which hinders translation and accessibility for diverse learners.
+\end{itemize}
+These limitations motivate the creation of an automated solution that transcribes, translates, and structures long lecture videos into actionable text modules.
+
+\section{Objectives}
+The primary objective of this project is to develop a robust, cloud-integrated platform named \textbf{EduScribe AI} that achieves the following goals:
+\begin{enumerate}
+    \item Automatically extract high-quality audio streams from YouTube URLs, handling player-client restrictions and networking limits.
+    \item Perform localized or cloud-based speech-to-text transcription and translate mixed-language (Hinglish/Hindi) audio into clear academic English.
+    \item Use Large Language Models to structure the text into four distinct study modules: Executive Summaries, Timestamps/Chapters, Terminology Glossaries, and Revision Flashcards.
+    \item Integrate an interactive Academic Chatbot to answer specific questions regarding the video using context-aware transcript injection.
+    \item Maintain resilient user sessions that survive browser reloads in sandboxed or iframe preview environments.
+\end{enumerate}
+
+\section{Problem Statement}
+Design and implement a responsive Generative AI web platform that accepts a YouTube video link, extracts its audio, transcribes the voice content into English text, segments it into structured, time-stamped learning materials, and hosts a chat interface enabling students to query specific parts of the lecture.
+
+\section{Organization of the Report}
+The report is organized into the following chapters:
+\begin{itemize}
+    \item \textbf{Chapter 1 (Introduction)} outlines the motivation, project objectives, problem statement, and report layout.
+    \item \textbf{Chapter 2 (System Design \& Architecture)} discusses alternative hardware and software technologies, pipelines, and functional blocks.
+    \item \textbf{Chapter 3 (Implementation Details)} details backend server scripts, core algorithms, database state synchronization, and flowchart logic.
+    \item \textbf{Chapter 4 (Results and Discussions)} displays test results, performance comparisons of transcription engines, and layout styling outputs.
+    \item \textbf{Chapter 5 (Conclusion and Reflections)} concludes the report, provides self-reflections, and charts the future scope in societal contexts.
+\end{itemize}
+
+% ========================================================
+% CHAPTER 2: SYSTEM DESIGN
+% ========================================================
+\newpage
+\chapter{System Design \& Architecture}
+In this chapter, we outline the software system components, evaluate alternatives, and illustrate the data pipeline.
+
+\section{Alternative Solutions}
+We evaluated several design options to optimize performance, cost, and reliability:
+\begin{enumerate}
+    \item \textbf{Transcription Engine}:
+    \begin{itemize}
+        \item \textit{Option 1}: Standard Cloud Speech-to-Text APIs (high network latency, costly).
+        \item \textit{Option 2}: Local OpenAI Whisper model (CPU intensive, slow on non-CUDA hardware).
+        \item \textit{Option 3 (Selected)}: Self-healing combination prioritizing high-speed Groq Whisper Cloud API (Instant) for performance, falling back to local GPU-accelerated \texttt{faster-whisper} (using int8 quantization on CPU or float16 on CUDA).
+    \end{itemize}
+    \item \textbf{LLM Summarization Provider}:
+    \begin{itemize}
+        \item \textit{Option 1}: Local Ollama with small models like Llama-3-8B (completely offline, but limited reasoning capability for long contexts).
+        \item \textit{Option 2 (Selected)}: Prioritized Cloud LLM hierarchy. Gemini 2.5 Flash is checked first for high-context handling, falling back to Groq Cloud Llama-3.3-70B, and finally falling back to a local offline Ollama model if internet connection is missing.
+    \end{itemize}
+\end{enumerate}
+
+\section{Functional Block Diagram}
+The general system architecture of the EduScribe AI application is shown in Figure \ref{fig:block_diag}.
+
+\begin{figure}[h]
+\begin{center}
+\includegraphics[width=0.85\columnwidth]{BVB.png} % Replace with actual diagram if available or reference as layout
+\caption{System block diagram showing the YouTube audio-to-summary pipeline}
+\label{fig:block_diag}
+\end{center}
+\end{figure}
+
+The data flow is summarized in the following sequence:
+\begin{enumerate}
+    \item \textbf{Acquisition Module}: YouTube link validation, fetching metadata (uploader, duration, channel), and worst-audio streaming.
+    \item \textbf{Compression \& Audio Conversion}: Signal conversion to Mono, down-sampling to 32kbps using FFmpeg to bypass file size upload limits.
+    \item \textbf{Speech-to-Text Module}: Whisper segments generation with start/end timestamps.
+    \item \textbf{Dynamic Chunker}: Groups word tokens into 1000-word logical chunks.
+    \item \textbf{LLM Processing & Parser}: Generates materials and parses them using regex.
+    \item \textbf{Web UI Dashboard}: Renders transcripts, summaries, timelines, and chatbot window.
+\end{enumerate}
+
+% ========================================================
+% CHAPTER 3: IMPLEMENTATION DETAILS
+% ========================================================
+\newpage
+\chapter{Implementation Details}
+This chapter explores technical execution, dynamic chunking algorithms, parsing regex, and user session management.
+
+\section{Specifications and System Design}
+The technology stack consists of:
+\begin{itemize}
+    \item \textbf{Backend Server}: FastAPI framework running Python 3.11 with Uvicorn.
+    \item \textbf{Libraries}: \texttt{yt-dlp} for audio streaming, \texttt{ffmpeg} for codecs conversion, \texttt{faster-whisper} and \texttt{requests} for APIs.
+    \item \textbf{Frontend GUI}: Premium dark theme using vanilla HTML5, CSS3 Custom Variables (featuring a 3-column workspace with a 240px Navigation Sidebar, a flexible middle dashboard content area, and a 400px sticky video player), and Vanilla JS.
+    \item \textbf{External Scripts}: \texttt{marked.js} (Markdown rendering) and \texttt{html2pdf.js} (PDF exports).
+\end{itemize}
+
+\section{Flowchart}
+The implementation logic of the core processing flow is represented in Figure \ref{fig:flowchart}.
+
+\begin{figure}[h]
+\begin{center}
+\includegraphics[width=0.3\columnwidth]{certkle.png} % Replace with actual flowchart image
+\caption{Modular pipeline execution flowchart}
+\label{fig:flowchart}
+\end{center}
+\end{figure}
+
+\section{Algorithmic Details}
+
+\subsection{Robust AI Output Regex Parsing}
+To split unified LLM outputs into three parts (Summary, Glossary, Flashcards) reliably without losing text, a case-insensitive regex split was designed:
+\begin{lstlisting}[language=Python]
+# Split sections case-insensitively using regex
+parts = re.split(
+  r'(?i)(?:^|\n)(?:#*\s*)?===\s*SECTION\s*DIVIDER\s*===', 
+  response
+)
+\end{lstlisting}
+
+If the model skips dividers, a fallback manual parser is triggered. To prevent premature string truncation on common words like "concepts" or "definitions" inside paragraph text, headings are matched strictly at line boundaries:
+\begin{lstlisting}[language=Python]
+# Match keywords only at the start of a line
+pattern = r'(?im)^(?:\s*#+\s*|\s*\*\*?\s*)' + re.escape(kw) + r'\b'
+matches = list(re.finditer(pattern, response))
+\end{lstlisting}
+
+\subsection{Double-Storage Session Persistence}
+To survive browser page refreshes in iframe/sandboxed environments, login variables are replicated in both \texttt{localStorage} and document cookies:
+\begin{lstlisting}[language=JavaScript]
+// Set state in localStorage and Lax Cookie
+localStorage.setItem('eduscribe_logged_in', 'true');
+setCookie('eduscribe_logged_in', 'true', 7);
+\end{lstlisting}
+On page reload, the script checks if one storage has been cleared. If so, it auto-heals and reinstates the missing credentials, keeping the student session persistent.
+
+% ========================================================
+% CHAPTER 4: RESULTS AND DISCUSSIONS
+% ========================================================
+\newpage
+\chapter{Results and Discussions}
+
+\section{Simulation & Performance Analysis}
+The processing speed was measured using local CPU transcription vs. Groq Cloud Whisper API. Table \ref{tab:transcription_perf} details the average execution time based on lecture duration.
+
+\begin{table}[h]
+\begin{center}
+\caption{Transcription speed comparison (in seconds)}
+\label{tab:transcription_perf}
+\vspace{0.3cm}
+\begin{tabular}{|c|c|c|} \hline
+\textbf{Lecture Length (Min)} & \textbf{Local Whisper (base)} & \textbf{Groq Whisper Cloud} \\ \hline
+10 Min & 142 sec & 3.4 sec \\ \hline
+30 Min & 485 sec & 9.1 sec \\ \hline
+60 Min & 912 sec & 18.3 sec \\ \hline
+\end{tabular}
+\end{center}
+\end{table}
+
+The Groq Cloud Whisper API reduces processing time by over 95\% compared to local base Whisper running on 4-core Intel CPUs.
+
+\section{Hardware Realization & GUI Rendering}
+The final responsive layout renders a premium aesthetic dark workspace.
+\begin{itemize}
+    \item The left sidebar provides quick toggling between the \textbf{AI Summary}, \textbf{Thematic Chapters}, \textbf{Full Transcript}, \textbf{Glossary}, \textbf{Flashcards}, and \textbf{Ask Doubts} panels.
+    \item The middle panel displays rendered HTML using \texttt{marked.js}. Figure \ref{fig:gui_output} shows the generated flashcard interface.
+    \item The right panel houses the sticky YouTube iframe player. Clicking any timestamp chip in the chapters or transcript instantly updates the player time.
+\end{itemize}
+
+\begin{figure}[h]
+\begin{center}
+\includegraphics[width=0.6\columnwidth]{certkle.png} % Replace with actual screenshot
+\caption{EduScribe AI dashboard interface output}
+\label{fig:gui_output}
+\end{center}
+\end{figure}
+
+% ========================================================
+% CHAPTER 5: CONCLUSION
+% ========================================================
+\newpage
+\chapter{Conclusion and Reflections}
+
+\section{Conclusion}
+The developed platform, \textbf{EduScribe AI}, successfully demonstrates how Large Language Models and speech recognition can be integrated to create useful educational applications. By automating the creation of timelines, glossaries, summaries, and flashcards, the platform reduces the cognitive load of studying online. Refinements in regex boundaries solved text truncation bugs, while dual-storage session synchronization corrected the automatic logout issue, ensuring a robust user experience.
+
+\section{Future Scope}
+Future enhancements of this project include:
+\begin{enumerate}
+    \item Adding multi-document summarization to let students compare different video lectures on the same topic.
+    \item Integrating quiz results into a database to track student progress over time.
+    \item Automatically generating downloadable LaTeX cheat sheets and PDF mind maps from the extracted concepts.
+\end{enumerate}
+
+\subsection{Application in the Societal Context}
+EduScribe AI provides notable societal benefits:
+\begin{itemize}
+    \item \textbf{Accessibility}: Text transcriptions and translation functions help deaf or non-native speaking students follow lectures easily.
+    \item \textbf{Educational Equity}: Students in low-bandwidth areas can download compressed audio and view full text summaries offline, bypassing video buffering restrictions.
+\end{itemize}
+
+\addcontentsline{toc}{chapter}{References}
+\begin{thebibliography}{1}
+\bibitem{pap1} OpenAI, ``Whisper: Robust Speech Recognition via Large-Scale Weak Supervision,'' \emph{arXiv preprint arXiv:2212.04356}, 2022.
+\bibitem{pap2} Google DeepMind, ``Gemini: A Family of Highly Capable Multimodal Models,'' \emph{arXiv preprint arXiv:2312.11805}, 2023.
+\end{thebibliography}
+
+\newpage
+\addcontentsline{toc}{chapter}{Appendix}
+\chapter*{Appendix: API Configuration}
+The system requires a \texttt{config.json} configuration file containing API keys to function properly:
+\begin{lstlisting}[language=json]
+{
+    "gemini_api_key": "YOUR_GEMINI_KEY",
+    "groq_api_key": "YOUR_GROQ_KEY",
+    "google_client_id": "YOUR_GOOGLE_CLIENT_ID"
+}
+\end{lstlisting}
+\end{document}

@@ -1,0 +1,14 @@
+import json
+import os
+
+log_path = r"C:\Users\abhij\.gemini\antigravity-ide\brain\39267ab8-edff-416c-8d17-58b8a395844c\.system_generated\logs\transcript.jsonl"
+if os.path.exists(log_path):
+    with open(log_path, 'r', encoding='utf-8') as f:
+        for idx, line in enumerate(f):
+            try:
+                data = json.loads(line)
+                step = data.get("step_index")
+                if 2200 <= step <= 2260:
+                    print(f"Step {step}: {data.get('source')} / {data.get('type')} / {data.get('created_at')}")
+            except Exception as e:
+                pass

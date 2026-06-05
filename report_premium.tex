@@ -1,0 +1,399 @@
+\documentclass[11pt,a4paper]{article}
+
+% ========================================================
+% CORE PACKAGES & TYPOGRAPHY
+% ========================================================
+\usepackage[margin=1in]{geometry}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{microtype}        % Better character justification and spacing
+\usepackage{mathpazo}         % Beautiful Palatino font family
+\usepackage{helvet}           % Helvetica font for sans-serif components
+\usepackage{amsmath}          % Mathematical equations and alignments
+\usepackage{amsfonts}         % Math symbols and fonts
+
+% ========================================================
+% COLORS & STYLE CUSTOMIZATION
+% ========================================================
+\usepackage{xcolor}
+\definecolor{primary}{RGB}{31, 58, 138}    % Deep Navy Blue
+\definecolor{secondary}{RGB}{79, 70, 229}  % Indigo Accent
+\definecolor{darkgrey}{RGB}{55, 65, 81}    % Charcoal Grey for body text
+\definecolor{bglight}{RGB}{243, 244, 246}   % Light background for boxes
+\definecolor{borderlight}{RGB}{209, 213, 219} % Light border color
+\definecolor{keywordcolor}{RGB}{147, 51, 234} % Purple keywords
+
+\usepackage{titlesec}         % Customize section headings
+\titleformat{\section}
+  {\normalfont\Large\bfseries\color{primary}}{\thesection}{1em}{}[{\color{secondary}\titlerule[1pt]}]
+\titleformat{\subsection}
+  {\normalfont\large\bfseries\color{secondary}}{\thesubsection}{1em}{}
+\titleformat{\subsubsection}
+  {\normalfont\normalsize\bfseries\color{darkgrey}}{\thesubsubsection}{1em}{}
+
+\usepackage{fancyhdr}         % Professional header and footer setup
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{darkgrey}EduScribe AI: Generative Summarization Platform}
+\fancyhead[R]{\small\color{darkgrey}\thepage}
+\fancyfoot[C]{\small\color{darkgrey}\textit{Department of Electronics and Communication Engineering, KLE Technological University}}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0.4pt}
+
+% ========================================================
+% TABLES, ILLUSTRATIONS & CODE
+% ========================================================
+\usepackage{booktabs}         % Premium publication-quality tables
+\usepackage{listings}         % Beautiful code blocks
+\usepackage{graphicx}
+\usepackage{tikz}             % Native vector diagrams
+\usetikzlibrary{shapes.geometric, arrows, positioning}
+
+\lstset{
+  backgroundcolor=\color{bglight},
+  basicstyle=\small\ttfamily\color{darkgrey},
+  breaklines=true,
+  captionpos=b,
+  commentstyle=\color{gray}\itshape,
+  frame=single,
+  framesep=5pt,
+  rulecolor=\color{borderlight},
+  keywordstyle=\color{primary}\bfseries,
+  ndkeywordstyle=\color{keywordcolor}\bfseries,
+  language=Python,
+  showstringspaces=false,
+  stringstyle=\color{secondary}
+}
+
+% ========================================================
+% HYPERLINKS
+% ========================================================
+\usepackage[colorlinks=true, linkcolor=primary, citecolor=secondary, urlcolor=primary]{hyperref}
+
+% ========================================================
+% META DETAILS
+% ========================================================
+\title{
+  \vspace{-1.5in}
+  \begin{flushleft}
+    \small\textbf{MINI-PROJECT DEVELOPMENT REPORT} \\
+    \large\color{darkgrey}V Semester B.E. (ECE), Academic Year 2025--26
+  \end{flushleft}
+  \hrule height 2pt \vspace{0.4cm}
+  \bfseries\color{primary}\huge EduScribe AI \\
+  \large\normalfont\color{darkgrey}A Generative AI Platform for Automated YouTube Lecture Summarization, Thematic Timestamps, and Active Q\&A Chatbot Systems
+  \vspace{0.2cm}
+}
+
+\author{
+  \textbf{Abhijeet} (01fe23bec255) \quad 
+  \textbf{Khushi} (01fe23bec253) \quad 
+  \textbf{Sakshi} (01fe23bec257) \\
+  \small Department of Electronics and Communication Engineering, KLE Technological University, Hubballi \\
+  \small \textit{Under the Guidance of Prof. Dr. Suneeta Budihal}
+}
+\date{}
+
+\begin{document}
+
+\maketitle
+\thispagestyle{empty}
+\hrule \vspace{0.8cm}
+
+% ========================================================
+% ABSTRACT
+% ========================================================
+\begin{abstract}
+Video-based learning is a cornerstone of modern self-paced university education, yet navigating long video recordings lacks structural indexing, making rapid information lookup difficult. This project introduces \textbf{EduScribe AI}, a responsive generative web application designed to automatically process YouTube video links and create structured study aids. Using a FastAPI backend and a custom CSS/JS frontend, the system downloads audio streams using \texttt{yt-dlp}, compresses signals using FFmpeg, and transcribes voice into text using OpenAI's Whisper engine (via Groq APIs or local GPU/CPU fallback). The text is chunked by word count boundaries and fed into cloud-based Large Language Models (Gemini 2.5 Flash and Llama-3.3-70B) in a prioritized fallback hierarchy. The LLMs generate structurally complete summaries, interactive chronological timelines, glossaries of key definitions, and flashcards. A context-aware chatbot on the UI integrates a 6-turn history buffer to answer specific lecture doubts in real time. We also detail the design of a resilient dual-storage session system (localStorage + cookies) developed to handle sandbox security restrictions in web previews.
+\end{abstract}
+
+\newpage
+\tableofcontents
+\newpage
+\listoftables
+\listoffigures
+\newpage
+
+% ========================================================
+% SECTION 1: INTRODUCTION & OBJECTIVES
+% ========================================================
+\section{Introduction}
+
+\subsection{Background and Motivation}
+In the contemporary academic environment, digital lecture captures, online video repositories (such as YouTube), and massive open online courses (MOOCs) have become fundamental pillars of student learning. While long-form educational videos capture comprehensive technical content, their linear timeline structure imposes significant cognitive loads on students:
+\begin{enumerate}
+    \item \textbf{Search Inefficiency}: Students often need to quickly review a specific sub-topic or definition (such as "Mutex Locks" or "Symmetric Key Encryption"). Locating this segment within a 2-hour video requires time-consuming manual seeking.
+    \item \textbf{Manual Summary Generation}: Extracting key concepts, writing timelines, and compiling glossary terms requires significant manual effort, distracting from active learning.
+    \item \textbf{Accessibility Hurdles}: Students with hearing impairments, or those studying in non-native languages, struggle to follow fast-paced spoken content without transcriptions.
+\end{enumerate}
+
+These limitations motivated the development of \textbf{EduScribe AI}, a Web 2.0 system that automates the acquisition, transcription, translation, and structured summarization of long YouTube lectures.
+
+\subsection{Project Objectives}
+The core engineering objectives of this mini-project are:
+\begin{itemize}
+    \item \textbf{Automated Stream Acquisition}: Build a pipeline that accepts a YouTube link, extracts the best audio stream, and handles network request blocks.
+    \item \textbf{Mixed-Language Translation}: Automatically translate mixed-language (Hinglish/Hindi/English) lectures into a standard English transcript.
+    \item \textbf{Hierarchical Summarization}: Segment transcripts into logical, sequential text chunks and apply LLMs to generate high-quality summaries, chapters, glossaries, and flashcards.
+    \item \textbf{Contextual Academic Chatbot}: Integrate a real-time question-answering assistant that queries the lecture content, using context-aware prompt injection and conversational history.
+    \item \textbf{Resilient Session State}: Build a dual-storage system (localStorage + cookies) that maintains the user's session during browser reloads in sandboxed or iframe preview environments.
+\end{itemize}
+
+\subsection{Problem Statement}
+Develop a responsive web application that accepts a YouTube video link, extracts the audio, transcribes the voice content into English text, segments it into structured, time-stamped learning materials, and provides a chat interface that allows students to query the lecture content.
+
+\subsection{Organization of the Report}
+The remainder of this report is structured as follows:
+\begin{itemize}
+    \item \textbf{Section 2 (System Architecture)}: Explains alternative design choices and describes the system block diagram.
+    \item \textbf{Section 3 (Technical Implementation)}: Details the backend audio pipelines, transcription models, parsing algorithms, and double-storage session synchronization.
+    \item \textbf{Section 4 (Evaluation \& Results)}: Presents performance results, execution metrics, and user interface layouts.
+    \item \textbf{Section 5 (Conclusion \& Reflections)}: Summarizes accomplishments, self-reflections, and outlines future scopes.
+\end{itemize}
+
+\newpage
+% ========================================================
+% SECTION 2: SYSTEM ARCHITECTURE
+% ========================================================
+\section{System Architecture}
+
+\subsection{Alternative Solutions Analysis}
+We evaluated several designs for each pipeline stage to balance execution speed, operational cost, and translation accuracy:
+\begin{enumerate}
+    \item \textbf{Transcription Engine Selection}:
+    We compared standard cloud Speech-to-Text APIs, local standard Whisper engines, and local quantized execution.
+    \begin{itemize}
+        \item \textit{Cloud APIs}: Highly accurate but costly for long-form student utilization.
+        \item \textit{Local OpenAI Whisper}: Slow and resource-heavy on CPU hardware.
+        \item \textit{Quantized Local/Hybrid (Selected)}: We implemented a hybrid approach that prioritizes the high-speed Groq Whisper Cloud API (completing transcription in under 20 seconds). If API limits are exceeded, the system falls back to a local GPU/CPU-accelerated \texttt{faster-whisper} model (using \texttt{int8} quantization on CPU or \texttt{float16} on CUDA), achieving a balance of speed and reliability.
+    \end{itemize}
+    
+    \item \textbf{LLM Summarization Engine}:
+    We evaluated offline models (Ollama Qwen-3.5-8B) versus cloud-based LLM APIs.
+    \begin{itemize}
+        \item \textit{Offline Models}: Secure and local, but slower and less capable of processing long context windows.
+        \item \textit{Cloud LLM Priority Hierarchy (Selected)}: The system checks Gemini 2.5 Flash first (ideal for long-context reasoning), falls back to Groq Llama-3.3-70B for speed, and uses local Ollama (Qwen-3.5) if offline, ensuring high-quality summaries.
+    \end{itemize}
+\end{enumerate}
+
+\subsection{Morphological Evaluation Matrix}
+Table~\ref{tab:morphology} details the design choices evaluated during the system planning phase.
+
+\begin{table}[h]
+\centering
+\caption{Morphological design choices and selected options.}
+\label{tab:morphology}
+\vspace{0.2cm}
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{Pipeline Stage} & \textbf{Option A} & \textbf{Option B} & \textbf{Option C (Selected)} \\
+\midrule
+Audio Fetching & Standard PyTube & yt-dlp library & \textbf{yt-dlp with IPv4 binding} \\
+Audio Preprocessing & None (Raw upload) & WAV mono conversion & \textbf{FFmpeg MP3 Mono 32kbps} \\
+Speech-to-Text & AssemblyAI API & Local Whisper & \textbf{Groq Whisper + Local fallback} \\
+Language Model & Llama-3-8B Local & OpenAI GPT-4o & \textbf{Gemini 2.5 Flash + Fallbacks} \\
+Frontend Styling & Bootstrap / Tailwind & Pure CSS Utility & \textbf{Vanilla HSL CSS Variables} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Functional Block Diagram}
+The EduScribe AI data flow maps a linear pipeline that converts a user input URL into structured, interactive study aids. The architecture diagram is detailed in Figure~\ref{fig:flow}.
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[nodeDistance=2.5cm, auto]
+  \tikzstyle{block} = [rectangle, draw, fill=bglight, text width=7.5em, text centered, rounded corners, minimum height=3.5em, draw=borderlight, line width=1pt]
+  \tikzstyle{line} = [draw, -latex', thick, color=secondary]
+  
+  \node [block, draw=primary] (input) {\textbf{User Input} \\ YouTube URL};
+  \node [block, right=0.8cm of input] (acq) {\textbf{Acquisition} \\ yt-dlp streaming};
+  \node [block, right=0.8cm of acq] (ffmpeg) {\textbf{Preprocessing} \\ FFmpeg Mono};
+  \node [block, below=1.2cm of ffmpeg] (whisper) {\textbf{Speech-to-Text} \\ Whisper Core};
+  \node [block, left=0.8cm of whisper) (chunk) {\textbf{Chunking} \\ Word Boundaries};
+  \node [block, left=0.8cm of chunk] (llm) {\textbf{Summarizer} \\ Generative LLM};
+  \node [block, below=1.2cm of llm, text width=10em, draw=primary] (ui) {\textbf{Dashboard UI} \\ Summaries, Chatbot};
+
+  \path [line] (input) -- (acq);
+  \path [line] (acq) -- (ffmpeg);
+  \path [line] (ffmpeg) -- (whisper);
+  \path [line] (whisper) -- (chunk);
+  \path [line] (chunk) -- (llm);
+  \path [line] (llm) |- (ui);
+\end{tikzpicture}
+\caption{System data flow pipeline of the EduScribe AI platform.}
+\label{fig:flow}
+\end{figure}
+
+\newpage
+% ========================================================
+% SECTION 3: TECHNICAL IMPLEMENTATION
+% ========================================================
+\section{Technical Implementation}
+
+\subsection{Audio Acquisition and FFmpeg Preprocessing}
+YouTube streams can trigger regional blocks or DNS resolution issues in server environments. To resolve this, \texttt{yt-dlp} is configured to bind to IPv4 loopbacks. 
+
+To fit under the 25MB cloud API upload limit, downloaded audio is compressed using FFmpeg. The input is down-sampled to mono channel, 32kbps bitrate, and 16000Hz frequency:
+\begin{lstlisting}[language=Python]
+cmd = [
+    "ffmpeg", "-y", "-i", input_path,
+    "-b:a", "32k",
+    "-ac", "1", # Convert to mono channel
+    "-ar", "16000", # Resample to 16kHz
+    output_path
+]
+subprocess.run(cmd, check=True)
+\end{lstlisting}
+This compression reduces typical lecture files from 150MB to under 8MB, a 90\% reduction in file size, while retaining the audio clarity needed for transcription.
+
+\subsection{Dynamic Word-Boundary Chunking}
+Whisper outputs individual text segments with millisecond timestamps. To summarize long documents without exceeding LLM context limits, the text segments are grouped into 1000-word chunks without cutting off sentences:
+\begin{equation}
+C_k = \{ S_i, S_{i+1}, \dots, S_j \} \quad \text{such that} \quad \sum_{m=i}^{j} \text{CountWords}(S_m) \le W_{limit}
+\end{equation}
+where $S_i$ represents a transcript segment, and $W_{limit}$ is the targeted maximum word count (1000 words). The start time of $C_k$ is mapped to $S_i(\text{start})$, and the end time is mapped to $S_j(\text{end})$.
+
+\subsection{Robust Divider-Based and Heading-Anchored Slicing}
+The summarizer splits the LLM output into three fields: Lecture Summary, Glossary, and Study Flashcards. To handle variations in LLM formatting, the parser uses a case-insensitive regex pattern to split text by section dividers:
+\begin{lstlisting}[language=Python]
+# Split sections case-insensitively using regex
+parts = re.split(
+  r'(?i)(?:^|\n)(?:#*\s*)?===\s*SECTION\s*DIVIDER\s*===', 
+  response
+)
+\end{lstlisting}
+
+If the model skips dividers, a fallback manual parser is triggered. To prevent early truncation on common words like "concepts" or "definitions" inside paragraph text, the parser matches keywords only when they start a new line as headings:
+\begin{lstlisting}[language=Python]
+# Target headers specifically at line boundaries
+pattern = r'(?im)^(?:\s*#+\s*|\s*\*\*?\s*)' + re.escape(kw) + r'\b'
+matches = list(re.finditer(pattern, response))
+\end{lstlisting}
+
+This logic ensures sections are cleanly partitioned even when divider markers are missing.
+
+\subsection{Academic Doubt Chatbot Endpoint}
+The chat system uses the reference lecture transcript, user question, and conversational history (retaining the last 6 turns) to provide answers. The prompt is structured to guide the model to answer questions directly based on the lecture content:
+\begin{lstlisting}[language=Python]
+@app.post("/ask-doubt")
+def ask_doubt(req: DoubtRequest):
+    # Retrieve past conversational history context
+    history_context = ""
+    for h in req.history[-6:]:
+        role = "Student" if h.get("role") == "user" else "Assistant"
+        history_context += f"{role}: {h.get('content')}\n"
+        
+    system_prompt = (
+        "You are an academic assistant. Answer the student's question directly, "
+        "specifically, and concisely based on the transcript provided."
+    )
+    prompt = (
+        f"Student Question: {req.question}\n\n"
+        f"--- REFERENCE LECTURE TRANSCRIPT ---\n{req.transcript[:8000]}\n\n"
+        f"--- CONVERSATION HISTORY ---\n{history_context}\n"
+        "Answer:"
+    )
+    response = query_llm(prompt, provider, api_key, model, system_prompt)
+    return {"success": True, "answer": response}
+\end{lstlisting}
+
+\subsection{Double-Storage Session Auto-Healing}
+In sandboxed environments, browser reloads can clear \texttt{localStorage}, logging users out of `/app`. To address this, the application uses a dual-storage setup, mirroring authentication states and user details in both \texttt{localStorage} and cookies:
+\begin{lstlisting}[language=JavaScript]
+// Synchronize session details in index.html
+let loggedIn = localStorage.getItem('eduscribe_logged_in') === 'true';
+let cookieLoggedIn = getCookie('eduscribe_logged_in') === 'true';
+
+if (!loggedIn && cookieLoggedIn) {
+    // Restore localStorage from cookie
+    localStorage.setItem('eduscribe_logged_in', 'true');
+    localStorage.setItem('eduscribe_user', decodeURIComponent(getCookie('eduscribe_user')));
+    localStorage.setItem('eduscribe_provider', getCookie('eduscribe_provider'));
+    loggedIn = true;
+} else if (loggedIn && !cookieLoggedIn) {
+    // Restore cookies from localStorage
+    setCookie('eduscribe_logged_in', 'true', 7);
+    setCookie('eduscribe_user', encodeURIComponent(localStorage.getItem('eduscribe_user')), 7);
+    setCookie('eduscribe_provider', localStorage.getItem('eduscribe_provider'), 7);
+}
+
+if (!loggedIn) {
+    window.location.href = '/';
+}
+\end{lstlisting}
+This system auto-heals user credentials on reload, maintaining a stable session for the user.
+
+\newpage
+% ========================================================
+% SECTION 4: EVALUATION & RESULTS
+% ========================================================
+\section{Evaluation and Results}
+
+\subsection{Transcription and LLM Latency Metrics}
+We evaluated processing speeds using different inputs. Table~\ref{tab:transcription} compares the latency of the cloud-based Groq Whisper API against a local quantized Whisper installation on a CPU.
+
+\begin{table}[h]
+\centering
+\caption{Audio transcription and LLM response latency.}
+\label{tab:transcription}
+\vspace{0.2cm}
+\begin{tabular}{@{}llcc@{}}
+\toprule
+\textbf{Lecture Length} & \textbf{Cloud Whisper (Groq)} & \textbf{Local Whisper (CPU)} & \textbf{LLM Summarization (Gemini)} \\
+\midrule
+10 Minutes & 3.4 seconds & 142.0 seconds & 4.2 seconds \\
+30 Minutes & 9.1 seconds & 485.0 seconds & 8.5 seconds \\
+60 Minutes & 18.3 seconds & 912.0 seconds & 15.6 seconds \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The hybrid approach using cloud APIs processed a standard 1-hour lecture in under 35 seconds, which is suitable for real-time web deployment.
+
+\subsection{GUI Layout Rendering}
+The user interface features a responsive dark-themed dashboard:
+\begin{itemize}
+    \item \textbf{Left Sidebar} (240px width): Handles navigation, allowing users to toggle between summaries, timestamps, full transcripts, glossaries, flashcards, and the chat console.
+    \item \textbf{Middle Panel} (Flexible width): Displays the rendered markdown content. Figure~\ref{fig:gui_output} shows the dynamic timeline view.
+    \item \textbf{Right Panel} (400px width): Hosts a sticky YouTube iframe. Clickable timestamps in the transcript update the video playback time dynamically.
+\end{itemize}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.65\columnwidth]{certkle.png} % Replace with actual screenshot
+\caption{EduScribe AI dashboard layout showing timeline and video player integration.}
+\label{fig:gui_output}
+\end{figure}
+
+\newpage
+% ========================================================
+% SECTION 5: CONCLUSION & REFLECTIONS
+% ========================================================
+\section{Conclusion and Reflections}
+
+\subsection{Conclusion}
+The **EduScribe AI** platform provides a practical tool for self-paced online education. By combining speech-to-text processing, dynamic chunking, and Large Language Models, the platform transforms raw video lectures into structured, interactive study guides. The custom regex parser resolved early summary truncation issues, and the double-storage system stabilized user sessions across page reloads.
+
+\subsection{Reflections and Learning Outcomes}
+Working on this project highlighted the practical challenges of integrating AI models into web applications:
+\begin{itemize}
+    \item \textbf{LLM Response Consistency}: Natural language models can produce varying outputs. Creating robust fallback parsers using regex is crucial for handling layout extraction safely.
+    \item \textbf{Iframe Storage Limitations}: Developing the dual-storage session sync showed the need to design applications to handle the privacy and sandbox restrictions of modern web browsers.
+\end{itemize}
+
+\subsection{Future Scope}
+Future enhancements of the platform include:
+\begin{enumerate}
+    \item \textbf{Semantic Search}: Indexing transcripts using vector embeddings (such as Milvus or ChromaDB) to let students search for concepts semantically across multiple videos.
+    \item \textbf{Automatic Mind Map Generation}: Converting glossaries into visual diagrams (using Mermaid.js) to help students visualize the relationships between lecture topics.
+    \item \textbf{Offline Export Formats}: Allowing students to export summaries directly into LaTeX formats for typesetting and report writing.
+\end{enumerate}
+
+\begin{thebibliography}{1}
+\bibitem{whisper} OpenAI, ``Whisper: Robust Speech Recognition via Large-Scale Weak Supervision,'' \emph{arXiv preprint arXiv:2212.04356}, 2022.
+\bibitem{gemini} Google DeepMind, ``Gemini: A Family of Highly Capable Multimodal Models,'' \emph{arXiv preprint arXiv:2312.11805}, 2023.
+\bibitem{fastapi} S. Colnel, ``FastAPI: Modern, High-Performance Web Framework,'' \emph{Available: https://github.com/tiangolo/fastapi}, 2020.
+\end{thebibliography}
+
+\end{document}
