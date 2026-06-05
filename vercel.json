@@ -8,15 +8,15 @@
     },
     {
       "source": "/generate-quiz",
-      "destination": "https://YOUR-RENDER-BACKEND-URL.onrender.com/generate-quiz"
+      "destination": "https://eduscribe-ai-8use.onrender.com/generate-quiz"
     },
     {
       "source": "/ask-doubt",
-      "destination": "https://YOUR-RENDER-BACKEND-URL.onrender.com/ask-doubt"
+      "destination": "https://eduscribe-ai-8use.onrender.com/ask-doubt"
     },
     {
       "source": "/auth/(.*)",
-      "destination": "https://YOUR-RENDER-BACKEND-URL.onrender.com/auth/$1"
+      "destination": "https://eduscribe-ai-8use.onrender.com/auth/$1"
     },
     {
       "source": "/",
